@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flipfall Isles</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M16 4l7 7-7 7-7-7z' fill='%237ef0ff'/%3E%3Cpath d='M16 19l7 7-9 3-5-7z' fill='%234fa9c9'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #eaf8ff;
+    --dim: #a9c6d8;
+    --cyan: #7ef0ff;
+    --deep: #081120;
+    --panel: rgba(7, 17, 31, 0.72);
+    --edge: rgba(140, 226, 255, 0.38);
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1524; color: var(--ink);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #cfe3f6; }
+
+  .hud { position: fixed; inset: 0; pointer-events: none; user-select: none; }
+  .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 10, 20, 0.35); backdrop-filter: blur(3px); }
+
+  /* top bar: clock, crystal tally, falls */
+  #topbar { position: absolute; top: 18px; left: 18px; display: flex; gap: 10px; align-items: stretch; }
+  .stat { padding: 8px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 92px; }
+  .stat .label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+  .stat .value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  #crystal-stat .value { color: var(--cyan); }
+
+  #objective { position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+    padding: 9px 20px; font-size: 14px; letter-spacing: 0.02em; white-space: nowrap; }
+  #objective b { color: var(--cyan); font-weight: 700; }
+
+  /* crosshair */
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); }
+  #crosshair::before, #crosshair::after { content: ""; position: absolute; background: rgba(240, 253, 255, 0.9);
+    box-shadow: 0 0 4px rgba(0, 30, 40, 0.8); }
+  #crosshair::before { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
+  #crosshair::after { top: 50%; left: 0; height: 2px; width: 100%; transform: translateY(-50%); }
+  #dig { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%);
+    border-radius: 50%; background: conic-gradient(var(--cyan) calc(var(--dig, 0) * 360deg), transparent 0);
+    opacity: 0; transition: opacity 120ms linear; }
+  #dig.on { opacity: 0.9; }
+  #dig::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: rgba(6, 16, 28, 0.55); }
+
+  /* message toast */
+  #message { position: absolute; left: 50%; bottom: 152px; transform: translateX(-50%);
+    padding: 8px 18px; font-size: 14px; opacity: 0; transition: opacity 160ms linear; white-space: nowrap; }
+  #message.show { opacity: 1; }
+
+  /* hotbar */
+  #hotbar { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+    display: flex; gap: 8px; padding: 8px; }
+  .slot { width: 62px; height: 68px; border-radius: 9px; border: 2px solid rgba(160, 220, 245, 0.22);
+    background: rgba(12, 26, 42, 0.6); display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; position: relative; }
+  .slot.selected { border-color: var(--cyan); background: rgba(28, 66, 92, 0.72);
+    box-shadow: 0 0 16px rgba(126, 240, 255, 0.35) inset; }
+  .slot canvas { width: 34px; height: 34px; image-rendering: pixelated; border-radius: 4px; }
+  .slot .key { position: absolute; top: 2px; left: 5px; font-size: 9px; color: var(--dim); }
+  .slot .count { font-size: 11px; font-weight: 700; color: #f2fdff; font-variant-numeric: tabular-nums; }
+  .slot .count.none { color: #ff9c9c; }
+
+  /* controls card */
+  #controls { position: absolute; left: 18px; bottom: 22px; padding: 10px 14px; font-size: 12px;
+    line-height: 1.7; color: var(--dim); }
+  #controls kbd { color: var(--ink); background: rgba(126, 240, 255, 0.14); border: 1px solid rgba(126, 240, 255, 0.3);
+    border-radius: 4px; padding: 0 4px; font-family: inherit; font-size: 11px; }
+  #controls .line b { color: #d6f6ff; font-weight: 600; }
+
+  /* flip button */
+  #flip-button { position: absolute; right: 22px; bottom: 24px; width: 96px; height: 96px; border-radius: 50%;
+    pointer-events: auto; cursor: pointer; color: var(--ink); font-family: inherit;
+    background: radial-gradient(circle at 34% 30%, rgba(126, 240, 255, 0.34), rgba(8, 20, 34, 0.86));
+    border: 2px solid var(--edge); box-shadow: 0 8px 26px rgba(0, 10, 24, 0.45); transition: transform 120ms ease; }
+  #flip-button:hover { transform: scale(1.04); }
+  #flip-button:active { transform: scale(0.96); }
+  #flip-button .glyph { display: block; font-size: 24px; line-height: 1; }
+  #flip-button .cap { display: block; font-size: 10px; letter-spacing: 0.16em; margin-top: 4px; color: var(--dim); }
+  #flip-button .key { display: block; font-size: 11px; margin-top: 2px; color: var(--cyan); }
+
+  #gravity-tag { position: absolute; right: 24px; top: 22px; padding: 7px 14px; font-size: 11px;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+  #gravity-tag b { color: var(--cyan); letter-spacing: 0.1em; }
+
+  /* title / win overlays */
+  .cover { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; background: radial-gradient(circle at 50% 42%, rgba(4, 12, 24, 0.14), rgba(4, 12, 24, 0.62)); z-index: 5; }
+  .cover.hidden { display: none; }
+  .card { padding: 30px 40px; max-width: 520px; text-align: center; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--cyan); }
+  .card h1 { margin: 12px 0 4px; font-size: 56px; letter-spacing: 0.06em; line-height: 0.95;
+    background: linear-gradient(180deg, #f4feff, #8fe6ff 62%, #4fb5d8);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .card .sub { margin: 10px 0 22px; font-size: 15px; color: #cfe9f6; font-style: italic; }
+  .card .how { text-align: left; font-size: 13px; line-height: 1.85; color: var(--dim); margin: 0 auto 20px;
+    display: inline-block; }
+  .card .how b { color: var(--ink); }
+  .start { font-size: 16px; font-weight: 700; color: var(--cyan); letter-spacing: 0.03em; }
+  .start span { display: inline-block; margin-left: 8px; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+
+  #win-card .card h1 { font-size: 42px; }
+  #win-card .time { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--cyan);
+    margin: 4px 0 2px; }
+  #win-card .meta { font-size: 12px; color: var(--dim); letter-spacing: 0.12em; text-transform: uppercase; }
+  #win-card .again { margin-top: 20px; font-size: 14px; color: #d9f5ff; }
+  #win-card .again b { color: var(--cyan); }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Flipfall Isles: a first-person voxel island where F flips gravity so you fall up to the inverted isle and its sky crystal"></canvas>
+
+<div class="hud" id="hud">
+  <div id="topbar">
+    <div class="stat panel"><span class="label">Sortie</span><span class="value" id="clock">0:00.0</span></div>
+    <div class="stat panel" id="crystal-stat"><span class="label">Sky Crystal</span><span class="value" id="crystal-count">0 / 1</span></div>
+    <div class="stat panel"><span class="label">Falls</span><span class="value" id="fall-count">0</span></div>
+  </div>
+  <div id="objective" class="panel">Find the <b>Sky Crystal</b> at the shrine on the inverted isle</div>
+  <div id="gravity-tag" class="panel">Gravity <b id="gravity-value">Down</b></div>
+  <div id="crosshair"></div>
+  <div id="dig"></div>
+  <div id="message" class="panel"></div>
+  <div id="hotbar" class="panel"></div>
+  <div id="controls" class="panel">
+    <div class="line"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Jump</b> <kbd>Space</kbd> &nbsp; <b>Sprint</b> <kbd>Shift</kbd></div>
+    <div class="line"><b>Mine</b> hold <kbd>LMB</kbd> &nbsp; <b>Place</b> <kbd>RMB</kbd> &nbsp; <b>Blocks</b> <kbd>1</kbd>–<kbd>5</kbd> / wheel</div>
+    <div class="line"><b>Flip gravity</b> <kbd>F</kbd> &nbsp; <b>Restart</b> <kbd>R</kbd> &nbsp; <b>Look</b> click to lock the mouse</div>
+  </div>
+  <button id="flip-button" title="Flip gravity (F)">
+    <span class="glyph">⇅</span><span class="cap">Flip</span><span class="key">F</span>
+  </button>
+</div>
+
+<div class="cover" id="title-screen">
+  <div class="card panel">
+    <div class="eyebrow">A two-sky voxel sortie</div>
+    <h1>Flipfall Isles</h1>
+    <p class="sub">Two skies. One little explorer. Mind the drop.</p>
+    <div class="how">
+      <b>Mine and build</b> on the sunlit isle, then press <b>F</b> to flip gravity:<br>
+      you fall <b>up</b> to the inverted island hanging overhead.<br>
+      Reach its <b>Sky Crystal</b> shrine, then flip back and land home.<br>
+      Fall off either isle and the wind returns you — but the crystal slips away.
+    </div>
+    <div class="start">Click to begin <span>→</span></div>
+  </div>
+</div>
+
+<div class="cover hidden" id="win-card">
+  <div class="card panel">
+    <div class="eyebrow">The crystal hums in your pack</div>
+    <h1>Sortie complete</h1>
+    <div class="time" id="win-time">0:00.0</div>
+    <div class="meta" id="win-meta">2 flips · 0 falls</div>
+    <div class="again">Press <b>R</b> to fly the isles again</div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
