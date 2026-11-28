@@ -6,6 +6,7 @@ import { AIR, BLOCKS } from './blocks.js';
 
 const COLS = 8;
 const ATLAS_SIZE = 128;
+// Half a texel of inset stops NEAREST sampling from bleeding a neighbouring tile into an edge.
 const INSET = 0.22 / ATLAS_SIZE;
 
 const SHADE = { top: 1.0, side: 0.79, zside: 0.68, bottom: 0.53 };

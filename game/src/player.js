@@ -7,6 +7,8 @@
 import { AIR } from './blocks.js';
 import { PLAYER, SPAWN, TOP, UNDER } from './config.js';
 
+// Kept just under a thousandth of a block: enough to keep a resting body off the cell boundary
+// without letting it visibly sink into the surface it stands on.
 const EPS = 1e-3;
 
 /** The player's box, half extents from config. */

@@ -10,6 +10,7 @@ export function createWorld(seed) {
   const size = WORLD.size;
   const height = WORLD.height;
   const cells = new Uint8Array(size * height * size);
+  // Flat array layout: x is fastest, then z, then y, so a whole horizontal slice is contiguous.
   const index = (x, y, z) => x + size * (z + size * y);
   const inside = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < size && y < height && z < size;
 

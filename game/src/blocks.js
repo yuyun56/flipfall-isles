@@ -50,4 +50,5 @@ export const BLOCKS = [
   { name: 'Sod', tiles: [TILE.GRASS_TOP, TILE.SOD_SIDE, TILE.GRASS_TOP], solid: true, opaque: true },
 ];
 
+/** Human-readable name for a block id (used by HUD toasts and block labels). */
 export const blockName = (id) => BLOCKS[id].name;
