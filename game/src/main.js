@@ -1,6 +1,7 @@
 // Boot and the one loop: input is read every frame, the sortie advances in fixed 1/60 s steps and
 // the renderer paints what is there. ?seed=N fixes the world; ?shot=start|play|flip|shrine stages a
 // deterministic scene instead of the loop, paints it a few times and sets window.__shotReady.
+// The best time lives in localStorage and degrades to this visit when storage is unavailable.
 
 import { HOTBAR, STEP } from './config.js';
 import { createGame, MODE_PLAY, MODE_TITLE, MODE_WON } from './game.js';

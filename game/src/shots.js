@@ -2,6 +2,7 @@
 // world and plays the real rules forward — building, aiming, holding the pick, flipping — so the same
 // seed always paints the same frame. Nothing here is drawn by hand: the renderer sees ordinary game
 // state.
+// Scene names come from shots.json; anything unrecognised falls back to the title scene.
 
 import { AIR, DIRT, SAND, STONE, WOOD } from './blocks.js';
 import { PLAYER, STEP, UNDER } from './config.js';

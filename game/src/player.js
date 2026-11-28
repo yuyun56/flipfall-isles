@@ -2,6 +2,7 @@
 // away from the island pulling it, falls and lands. `sign` is the pull direction: +1 pulls down to
 // the sunlit isle, -1 pulls up to the inverted one. Every camera basis vector is derived from it, so
 // a flip turns the view over by 180 degrees without touching the world.
+// Collision is resolved one axis at a time, in x, z, then y, which keeps the sweeps simple.
 
 import { AIR } from './blocks.js';
 import { PLAYER, SPAWN, TOP, UNDER } from './config.js';

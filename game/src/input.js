@@ -1,6 +1,7 @@
 // Keyboard, pointer-lock mouse look, wheel and clicks, reduced to the handful of actions the loop
 // reads. Nothing here knows about the game's state: a click starts the run, locks the pointer and
 // swings the pick at the same time, which is what a first-person sandbox wants anyway.
+// Keys that the page would otherwise scroll or type with are preventDefault()ed.
 
 const MOVEMENT_KEYS = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
@@ -71,6 +72,7 @@ export function createInput(canvas) {
       return out;
     },
     takeActions() {
+      // slot: -1 leaves the selection alone, -2/-3 step it forward/back from the wheel.
       const actions = {
         start: pressed.has('Enter') || startClick,
         flip: pressed.has('KeyF'),

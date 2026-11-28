@@ -1,5 +1,6 @@
 // The on-screen HUD, built once from the same procedural atlas the world uses: crosshair with a
 // mining ring, objective line, clock, crystal tally, hotbar swatches and the title and sortie cards.
+// update() only reads game state; it never changes it, so a screenshot frame is just one call.
 
 import { BLOCKS } from './blocks.js';
 import { HOTBAR } from './config.js';
@@ -60,6 +61,7 @@ export function createHud(atlas) {
       gravity.textContent = player.sign === -1 ? 'Up' : 'Down';
       objective.innerHTML = run.objective || '';
 
+      // A toast holds for 2.8 s and fades over the last half second (the CSS transition carries the rest).
       const alive = run.messageAge < 2.8;
       message.textContent = run.message;
       message.classList.toggle('show', alive && run.message.length > 0);

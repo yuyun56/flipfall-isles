@@ -2,6 +2,7 @@
 // raycasts against the voxel grid; the objective is the Sky Crystal hanging under the inverted isle;
 // flipping gravity moves the explorer to the other island's rules, and a fall only costs time and
 // the crystal. All of it runs the same whether a person is playing or a screenshot scene is staged.
+// The staged scenes call the same step() and flip() as the keyboard loop, so there is one rulebook.
 
 import { AIR, BLOCKS, CLOUD } from './blocks.js';
 import { CRYSTAL, HARDNESS, HOTBAR, PLAYER, START_INVENTORY, TOP } from './config.js';
